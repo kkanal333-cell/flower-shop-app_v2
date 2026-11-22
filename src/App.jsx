@@ -814,25 +814,53 @@ export default function App() {
   };
 
   // 매입 내역 조회 (purchases 테이블 - 별도 새 테이블이 Supabase에 필요합니다)
+  // ※ Supabase는 한 번에 최대 1000행만 돌려주므로, 1000행씩 끝까지 나눠서 모두 가져옵니다.
+  //   (전에는 최신 1000건만 불러와서 오래된 매입이 저장돼도 화면/통계에 안 보였습니다.)
   const fetchPurchases = async () => {
-    const { data, error } = await supabase
-      .from('purchases')
-      .select('*')
-      .order('date', { ascending: false })
-      .order('created_at', { ascending: false });
-    if (data) setPurchases(data);
-    if (error) console.error('Purchases fetch error:', error);
+    const PAGE = 1000;
+    let all = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from('purchases')
+        .select('*')
+        .order('date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (error) {
+        console.error('Purchases fetch error:', error);
+        if (from === 0) {
+          // 페이지 조회가 실패하면 예전 방식(최대 1000건)으로 한 번 더 시도합니다.
+          const fb = await supabase.from('purchases').select('*')
+            .order('date', { ascending: false }).order('created_at', { ascending: false });
+          if (fb.data) all = fb.data;
+        }
+        break;
+      }
+      all = all.concat(data || []);
+      if (!data || data.length < PAGE) break;
+    }
+    setPurchases(all);
   };
 
   const fetchData = async () => {
     // 활성 주문 (휴지통에 없는 주문)
-    const { data: orderData, error: orderError } = await supabase
-      .from('orders')
-      .select('*, customers(id, name, phone, notes)')
-      .is('deleted_at', null)
-      .order('id', { ascending: false });
+    // Supabase 1회 최대 1000행 제한 때문에 1000행씩 나눠서 전부 가져옵니다.
+    let orderData = [];
+    let orderError = null;
+    for (let from = 0; ; from += 1000) {
+      const { data: pageData, error: pageError } = await supabase
+        .from('orders')
+        .select('*, customers(id, name, phone, notes)')
+        .is('deleted_at', null)
+        .order('id', { ascending: false })
+        .range(from, from + 999);
+      if (pageError) { orderError = pageError; break; }
+      orderData = orderData.concat(pageData || []);
+      if (!pageData || pageData.length < 1000) break;
+    }
 
-    if (orderData) setOrders(orderData);
+    if (orderData.length > 0 || !orderError) setOrders(orderData);
     if (orderError) console.error("Orders fetch error:", orderError);
 
     // 활성 고객 (휴지통에 없는 고객)
@@ -2564,6 +2592,7 @@ export default function App() {
     if (!window.confirm(`선택한 ${toImport.length}건의 주문을 등록하시겠습니까?`)) return;
 
     let importedOrderCount = 0;
+    let firstImportError = '';
     const { data: updatedCustomers } = await supabase.from('customers').select('*');
 
     for (const r of toImport) {
@@ -2583,11 +2612,13 @@ export default function App() {
         created_at: r.created_at || null,
         payment_method: r.payment_method,
         status: r.payment_method,
+        ...(row['주문유형'] ? { order_type: row['주문유형'], is_delivery: false } : {}),
         memo: row['메모'] || ''
       }]).select().single();
 
       if (insertError) {
         console.error('주문 복원 실패:', insertError.message);
+        if (!firstImportError) firstImportError = insertError.message;
         continue;
       }
       importedOrderCount++;
@@ -2615,7 +2646,7 @@ export default function App() {
       }
     }
 
-    alert(`주문 복원 완료: ${importedOrderCount}건`);
+    alert(`주문 복원 완료: ${importedOrderCount}건` + (importedOrderCount < toImport.length ? `\n실패 ${toImport.length - importedOrderCount}건 - 오류: ${firstImportError}` : ''));
     setOrderImportRows([]);
     fetchData();
   };
