@@ -11,6 +11,20 @@ import CustomerTab from './CustomerTab.jsx';
 
 // 옵션 목록
 const PAYMENT_OPTIONS = ["신용카드", "현금", "계좌이체", "전화예약입금", "네이버", "인스타", "미결제"];
+// Supabase는 한 번 요청에 최대 1000행만 돌려주므로, 1000행씩 끝까지 나눠 가져오는 공용 도우미입니다.
+// makeQuery: () => supabase.from(...).select(...).order(...)  (정렬은 반드시 포함 - 페이지가 겹치거나 빠지지 않게 id 같은 고유값까지 정렬 기준에 넣어주세요)
+async function fetchAllRows(makeQuery) {
+  const PAGE = 1000;
+  let all = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await makeQuery().range(from, from + PAGE - 1);
+    if (error) return { data: all.length > 0 ? all : null, error };
+    all = all.concat(data || []);
+    if (!data || data.length < PAGE) break;
+  }
+  return { data: all, error: null };
+}
+
 const PRODUCT_OPTIONS = ["꽃다발", "꽃바구니", "햇살콘플라워", "꽃묶음", "한송이", "식물", "용품", "화환", "시즌한정", "외부강의", "기타"];
 
 // Supabase 무료 플랜 파일 저장 용량 한도 (MB). 유료 플랜으로 전환 시 이 값만 수정하면 됩니다.
@@ -608,10 +622,11 @@ export default function App() {
   };
 
   const loadOrderPhotos = async () => {
-    const { data, error } = await supabase
+    const { data, error } = await fetchAllRows(() => supabase
       .from('order_photos')
       .select('*')
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true }));
     if (error) {
       console.warn('Order photos fetch error:', error.message);
       return;
@@ -864,11 +879,11 @@ export default function App() {
     if (orderError) console.error("Orders fetch error:", orderError);
 
     // 활성 고객 (휴지통에 없는 고객)
-    const { data: customerData, error: customerError } = await supabase
+    const { data: customerData, error: customerError } = await fetchAllRows(() => supabase
       .from('customers')
       .select('*')
       .is('deleted_at', null)
-      .order('id', { ascending: false });
+      .order('id', { ascending: false }));
 
     if (customerData) setCustomers(customerData);
     if (customerError) console.error("Customers fetch error:", customerError);
@@ -877,21 +892,23 @@ export default function App() {
     await fetchPurchases();
 
     // 휴지통에 있는 주문 (deleted_at 값이 있는 주문) - 모든 기기에서 동일하게 조회됨
-    const { data: trashOrderData, error: trashOrderError } = await supabase
+    const { data: trashOrderData, error: trashOrderError } = await fetchAllRows(() => supabase
       .from('orders')
       .select('*, customers(id, name, phone)')
       .not('deleted_at', 'is', null)
-      .order('deleted_at', { ascending: false });
+      .order('deleted_at', { ascending: false })
+      .order('id', { ascending: false }));
 
     if (trashOrderData) setTrashOrders(trashOrderData);
     if (trashOrderError) console.error("Trash orders fetch error:", trashOrderError);
 
     // 휴지통에 있는 고객 (deleted_at 값이 있는 고객) - 모든 기기에서 동일하게 조회됨
-    const { data: trashCustomerData, error: trashCustomerError } = await supabase
+    const { data: trashCustomerData, error: trashCustomerError } = await fetchAllRows(() => supabase
       .from('customers')
       .select('*')
       .not('deleted_at', 'is', null)
-      .order('deleted_at', { ascending: false });
+      .order('deleted_at', { ascending: false })
+      .order('id', { ascending: false }));
 
     if (trashCustomerData) setTrashCustomers(trashCustomerData);
     if (trashCustomerError) console.error("Trash customers fetch error:", trashCustomerError);
@@ -2566,7 +2583,24 @@ export default function App() {
         alert('가져올 수 있는 주문 데이터가 없습니다.');
         return;
       }
-      setOrderImportRows(preview);
+
+      // 이미 앱에 같은 날짜·같은 금액·같은 상품명의 주문이 있으면 "이미 있음"으로 표시하고 기본 선택을 해제합니다.
+      // (같은 조합이 여러 건이면 앱에 있는 개수만큼만 중복으로 봅니다 - 정상적인 반복 거래는 그대로 가져올 수 있게)
+      const orderDateOf = (v) => String(v || '').replace(' ', 'T').split('T')[0];
+      const existingOrderCount = {};
+      (orders || []).filter(o => !o.deleted_at).forEach(o => {
+        const k = `${orderDateOf(o.created_at)}|${Number(o.amount) || 0}|${String(o.product_name || '').trim()}`;
+        existingOrderCount[k] = (existingOrderCount[k] || 0) + 1;
+      });
+      const markedPreview = preview.map(r => {
+        const k = `${orderDateOf(r.created_at)}|${r.amount}|${String(r.product_name || '').trim()}`;
+        if (existingOrderCount[k] > 0) {
+          existingOrderCount[k]--;
+          return { ...r, duplicate: true, selected: false };
+        }
+        return { ...r, duplicate: false };
+      });
+      setOrderImportRows(markedPreview);
     } catch (err) {
       console.error(err);
       alert('파일을 읽는 중 오류가 발생했습니다: ' + err.message);
@@ -2589,11 +2623,12 @@ export default function App() {
   const handleConfirmOrderImport = async () => {
     const toImport = orderImportRows.filter(r => r.selected);
     if (toImport.length === 0) return alert('가져올 항목을 선택해주세요.');
-    if (!window.confirm(`선택한 ${toImport.length}건의 주문을 등록하시겠습니까?`)) return;
+    const dupSelectedOrders = toImport.filter(r => r.duplicate).length;
+    if (!window.confirm(`선택한 ${toImport.length}건의 주문을 등록하시겠습니까?` + (dupSelectedOrders > 0 ? `\n\n⚠️ 이미 있는 것으로 표시된 ${dupSelectedOrders}건이 포함되어 있습니다. 그대로 등록하면 중복됩니다.` : ''))) return;
 
     let importedOrderCount = 0;
     let firstImportError = '';
-    const { data: updatedCustomers } = await supabase.from('customers').select('*');
+    const { data: updatedCustomers } = await fetchAllRows(() => supabase.from('customers').select('*').order('id', { ascending: true }));
 
     for (const r of toImport) {
       const row = r.raw;
@@ -2738,7 +2773,25 @@ export default function App() {
         alert('가져올 수 있는 매입 데이터가 없습니다.');
         return;
       }
-      setPurchaseImportRows(preview);
+
+      // 이미 앱에 같은 일자·업체·품목·금액의 매입이 있으면 "이미 있음"으로 표시하고 기본 선택을 해제합니다.
+      // (같은 조합이 여러 건이면 앱에 있는 개수만큼만 중복으로 봅니다)
+      const purchKeyOf = (date, vendor, item, amount) =>
+        `${String(date || '').trim().slice(0, 10)}|${String(vendor || '').trim()}|${String(item || '').trim()}|${Number(amount) || 0}`;
+      const existingPurchCount = {};
+      (purchases || []).forEach(p => {
+        const k = purchKeyOf(p.date, p.vendor, p.item_name, p.amount);
+        existingPurchCount[k] = (existingPurchCount[k] || 0) + 1;
+      });
+      const markedPurchPreview = preview.map(r => {
+        const k = purchKeyOf(r.date, r.vendor, r.item_name, r.amount);
+        if (existingPurchCount[k] > 0) {
+          existingPurchCount[k]--;
+          return { ...r, duplicate: true, selected: false };
+        }
+        return { ...r, duplicate: false };
+      });
+      setPurchaseImportRows(markedPurchPreview);
     } catch (err) {
       console.error(err);
       alert('파일을 읽는 중 오류가 발생했습니다: ' + err.message);
@@ -2761,9 +2814,11 @@ export default function App() {
   const handleConfirmPurchaseImport = async () => {
     const toImport = purchaseImportRows.filter(r => r.selected);
     if (toImport.length === 0) return alert('가져올 항목을 선택해주세요.');
-    if (!window.confirm(`선택한 ${toImport.length}건의 매입을 등록하시겠습니까?`)) return;
+    const dupSelectedPurch = toImport.filter(r => r.duplicate).length;
+    if (!window.confirm(`선택한 ${toImport.length}건의 매입을 등록하시겠습니까?` + (dupSelectedPurch > 0 ? `\n\n⚠️ 이미 있는 것으로 표시된 ${dupSelectedPurch}건이 포함되어 있습니다. 그대로 등록하면 중복됩니다.` : ''))) return;
 
     let importedCount = 0;
+    let firstPurchaseImportError = '';
     for (const r of toImport) {
       const { error } = await supabase.from('purchases').insert([{
         date: r.date,
@@ -2775,9 +2830,13 @@ export default function App() {
         amount: r.amount
       }]);
       if (!error) importedCount++;
+      else {
+        console.error('매입 복원 실패:', error.message);
+        if (!firstPurchaseImportError) firstPurchaseImportError = error.message;
+      }
     }
 
-    alert(`매입 복원 완료: ${importedCount}건`);
+    alert(`매입 복원 완료: ${importedCount}건` + (importedCount < toImport.length ? `\n실패 ${toImport.length - importedCount}건 - 오류: ${firstPurchaseImportError}` : ''));
     setPurchaseImportRows([]);
     fetchPurchases();
   };
@@ -5921,7 +5980,7 @@ export default function App() {
                       />
                       <span>전체 선택/해제</span>
                       <span className="ml-auto text-slate-500 font-normal">
-                        총 {orderImportRows.length}건 · 선택됨 {orderImportRows.filter(r => r.selected).length}건
+                        총 {orderImportRows.length}건 · 선택됨 {orderImportRows.filter(r => r.selected).length}건{orderImportRows.some(r => r.duplicate) ? ` · 이미 있음 ${orderImportRows.filter(r => r.duplicate).length}건` : ''}
                       </span>
                     </label>
                     <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
@@ -5938,6 +5997,9 @@ export default function App() {
                           />
                           <span className="text-slate-400 whitespace-nowrap">{(r.created_at || '').slice(0, 16)}</span>
                           <span className="font-bold text-slate-800 truncate flex-1">{r.product_name}</span>
+                          {r.duplicate && (
+                            <span style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fcd34d', borderRadius: 6, padding: '0 5px', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' }}>이미 있음</span>
+                          )}
                           <span className="font-bold text-black whitespace-nowrap">{r.amount.toLocaleString()}원</span>
                         </label>
                       ))}
@@ -6024,7 +6086,7 @@ export default function App() {
                       />
                       <span>전체 선택/해제</span>
                       <span className="ml-auto text-slate-500 font-normal">
-                        총 {purchaseImportRows.length}건 · 선택됨 {purchaseImportRows.filter(r => r.selected).length}건
+                        총 {purchaseImportRows.length}건 · 선택됨 {purchaseImportRows.filter(r => r.selected).length}건{purchaseImportRows.some(r => r.duplicate) ? ` · 이미 있음 ${purchaseImportRows.filter(r => r.duplicate).length}건` : ''}
                       </span>
                     </label>
                     <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
@@ -6042,6 +6104,9 @@ export default function App() {
                           <span className="text-slate-400 whitespace-nowrap">{r.date}</span>
                           <span className="text-slate-600 whitespace-nowrap">{r.vendor}</span>
                           <span className="font-bold text-slate-800 truncate flex-1">{r.item_name}</span>
+                          {r.duplicate && (
+                            <span style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fcd34d', borderRadius: 6, padding: '0 5px', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' }}>이미 있음</span>
+                          )}
                           <span className="font-bold text-black whitespace-nowrap">{r.amount.toLocaleString()}원</span>
                         </label>
                       ))}
