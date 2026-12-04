@@ -308,6 +308,7 @@ function StatsTab({ orders, purchases }) {
                 const barPx = Math.max(2, Math.round((Math.abs(p.amt) / trendMaxAbs) * 65));
                 const isPos = p.amt >= 0;
                 const isSelected = selectedPoint && p.key === selectedPoint.key;
+                const rateText = p.sales > 0 ? fmtRate(p.amt, p.sales) : ''; // 매출이 없으면 수익율 표시 안 함
                 return (
                   <div
                     key={p.key}
@@ -318,7 +319,7 @@ function StatsTab({ orders, purchases }) {
                       backgroundColor: isSelected ? '#f1f5f9' : 'transparent',
                     }}
                   >
-                    {/* 위쪽 절반: 양수 막대가 아래(0선)에서 위로 자람 */}
+                    {/* 위쪽 절반: 양수 막대가 아래(0선)에서 위로 자람 (음수일 땐 0선 바로 위에 수익율 표시) */}
                     <div style={{ height: '75px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
                       {isPos && p.amt !== 0 && (
                         <div style={{ fontSize: '9px', color: '#15803d', fontWeight: 'bold', marginBottom: '2px', whiteSpace: 'nowrap' }}>
@@ -328,11 +329,21 @@ function StatsTab({ orders, purchases }) {
                       {isPos && (
                         <div style={{ width: '66%', height: `${barPx}px`, backgroundColor: '#4ade80', borderRadius: '3px 3px 0 0' }} />
                       )}
+                      {!isPos && rateText && (
+                        <div style={{ fontSize: '9px', color: '#b91c1c', fontWeight: 'bold', marginBottom: '2px', whiteSpace: 'nowrap' }}>
+                          {rateText}
+                        </div>
+                      )}
                     </div>
                     {/* 0선 */}
                     <div style={{ height: '1px', backgroundColor: '#cbd5e1', width: '100%' }} />
                     {/* 아래쪽 절반: 음수 막대가 위(0선)에서 아래로 자람 */}
                     <div style={{ height: '75px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                      {isPos && rateText && (
+                        <div style={{ fontSize: '9px', color: '#15803d', fontWeight: 'bold', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                          {rateText}
+                        </div>
+                      )}
                       {!isPos && (
                         <div style={{ width: '66%', height: `${barPx}px`, backgroundColor: '#f87171', borderRadius: '0 0 3px 3px' }} />
                       )}
