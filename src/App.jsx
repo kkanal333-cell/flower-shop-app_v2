@@ -25,7 +25,7 @@ async function fetchAllRows(makeQuery) {
   return { data: all, error: null };
 }
 
-const PRODUCT_OPTIONS = ["꽃다발", "꽃바구니", "햇살콘플라워", "꽃묶음", "한송이", "식물", "용품", "화환", "시즌한정", "외부강의", "기타"];
+const PRODUCT_OPTIONS = ["꽃다발", "꽃바구니", "햇살콘플라워", "꽃묶음", "한송이", "식물", "용품", "화환", "시즌한정", "외부강의", "화사한클래스", "기타"];
 
 // Supabase 무료 플랜 파일 저장 용량 한도 (MB). 유료 플랜으로 전환 시 이 값만 수정하면 됩니다.
 const SUPABASE_STORAGE_LIMIT_MB = 1024;
