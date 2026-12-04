@@ -5225,7 +5225,7 @@ export default function App() {
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: '20px 36px 46px 1fr 42px 66px 16px',
+                        gridTemplateColumns: '20px 36px 46px minmax(0, 1fr) 42px 66px 16px 18px',
                         gap: '4px',
                         alignItems: 'center',
                         padding: '4px 2px',
@@ -5242,6 +5242,7 @@ export default function App() {
                       <div>결제</div>
                       <div style={{ textAlign: 'right' }}>금액</div>
                       <div title="페이히어 매출 대조 확인" style={{ textAlign: 'center' }}>✓</div>
+                      <div></div>
                     </div>
                     {dashboardDateOrders.map(o => {
                       const isOnsite = o.order_type === '현장판매';
@@ -5253,7 +5254,7 @@ export default function App() {
                           onClick={() => setOrderInfoModal(o)}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '20px 36px 46px 1fr 42px 66px 16px',
+                            gridTemplateColumns: '20px 36px 46px minmax(0, 1fr) 42px 66px 16px 18px',
                             gap: '4px',
                             alignItems: 'center',
                             padding: '6px 2px',
@@ -5308,6 +5309,16 @@ export default function App() {
                               title="페이히어 매출과 대조 확인됨"
                             />
                           </span>
+                          <button
+                            type="button"
+                            onClick={e => { e.stopPropagation(); handleDeleteSingleOrderFromList(o); }}
+                            title="삭제"
+                            aria-label="삭제"
+                            className="text-slate-300 hover:text-rose-600 font-bold cursor-pointer"
+                            style={{ background: 'none', border: 'none', padding: 0, fontSize: '13px', lineHeight: '20px' }}
+                          >
+                            ✕
+                          </button>
                         </div>
                       );
                     })}
