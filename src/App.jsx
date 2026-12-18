@@ -5757,27 +5757,7 @@ export default function App() {
 
         {activeMenu === 'notifications' && (
           <div className="bg-white p-4 md:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 className="text-base md:text-xl font-bold text-slate-900">🔔 알림 및 주간 백업 관리</h2>
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
-              <h3 className="font-bold text-sm text-rose-800">📅 주간 백업 자동 안내 시스템</h3>
-              <p className="text-xs text-rose-700 leading-relaxed">
-                매주 월요일 낮 12시 이후 앱을 열어두시면, 전체 백업 엑셀 파일이 자동으로 이 기기의 다운로드 폴더에 저장됩니다.<br />
-                (앱이 완전히 꺼져있는 동안에는 실행되지 않으니, 월요일 낮에 한 번은 화면을 켜주세요.)
-              </p>
-              {autoBackupDates.length > 0 && (
-                <div className="pt-1">
-                  <div className="text-[11px] font-bold text-rose-800 mb-1">✅ 자동 백업된 날짜</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[...autoBackupDates].reverse().map(d => (
-                      <span key={d} className="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[11px] text-rose-700 font-bold">
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
+            <h2 className="text-base md:text-xl font-bold text-slate-900">🔔 알림 관리</h2>
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
                 <h3 className="font-bold text-sm text-slate-800">💬 카카오 알림톡 발송 내역 (최근 50건)</h3>
@@ -5931,6 +5911,26 @@ export default function App() {
               <p className="text-[11px] text-slate-500">
                 등록된 작품 사진 {photoTotalCount}장 (주문당 최대 {MAX_ORDER_PHOTOS}장) 기준 실시간 합산입니다. 90% 이상이면 새 사진 업로드가 거부될 수 있으니 용량 확보나 요금제 업그레이드를 검토하세요.
               </p>
+            </div>
+
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
+              <h3 className="font-bold text-sm text-rose-800">📅 주간 백업 자동 안내 시스템</h3>
+              <p className="text-xs text-rose-700 leading-relaxed">
+                매주 월요일 낮 12시 이후 앱을 열어두시면, 전체 백업 엑셀 파일이 자동으로 이 기기의 다운로드 폴더에 저장됩니다.<br />
+                (앱이 완전히 꺼져있는 동안에는 실행되지 않으니, 월요일 낮에 한 번은 화면을 켜주세요.)
+              </p>
+              {autoBackupDates.length > 0 && (
+                <div className="pt-1">
+                  <div className="text-[11px] font-bold text-rose-800 mb-1">✅ 최근 자동 백업된 날짜 (최근 2개)</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[...autoBackupDates].slice(-2).reverse().map(d => (
+                      <span key={d} className="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[11px] text-rose-700 font-bold">
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3">
