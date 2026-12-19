@@ -1077,6 +1077,19 @@ export default function App() {
     }
   };
 
+  // 고객에게 보내는 카톡에 쓸 이름을 정합니다.
+  // 같은 이름(숫자 제외)의 다른 고객이 있어서 동명이인 구분용으로 숫자가 붙은 경우에만 뒤 숫자를 뺍니다.
+  // (예: '김영희'와 '김영희2'가 모두 있으면 '김영희2' -> '김영희' / 같은 이름의 다른 고객이 없으면 '301호'처럼 숫자로 끝나는 이름도 그대로 둡니다)
+  const getKakaoDisplayName = (name) => {
+    const trimmed = (name || '').trim();
+    const base = trimmed.replace(/[0-9]+$/, '');
+    if (!base || base === trimmed) return trimmed;
+    const hasSameNamePerson = customers.some(c =>
+      (c.name || '').trim() !== trimmed && (c.name || '').trim().replace(/[0-9]+$/, '') === base
+    );
+    return hasSameNamePerson ? base : trimmed;
+  };
+
   const handleCreateOrder = (e) => {
     e.preventDefault();
     if (!newOrder.customer_name) return alert('고객 성명을 입력해주세요.');
@@ -1187,7 +1200,7 @@ export default function App() {
     if (newOrder.notify_kakao) {
       notifyCustomerByKakao('접수확인', {
         order_id: insertedNewOrder?.id,
-        customer_name: finalCustomerName,
+        customer_name: getKakaoDisplayName(finalCustomerName),
         phone: newOrder.phone,
         product_name: newOrder.product_name,
         amount: actualAmount,
