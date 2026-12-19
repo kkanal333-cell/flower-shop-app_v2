@@ -3811,8 +3811,14 @@ export default function App() {
 
                     {matchedCustomerList.length > 0 && (
                       <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-rose-300 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto p-1">
-                        <div className="text-[10px] text-rose-600 font-bold px-2 py-1 bg-rose-50 rounded-t-lg">
-                          💡 검색된 고객 목록:
+                        <div className="text-[10px] text-rose-600 font-bold px-2 py-1 bg-rose-50 rounded-t-lg flex items-center justify-between sticky top-0 z-10">
+                          <span>💡 검색된 고객 목록:</span>
+                          <button
+                            type="button"
+                            onClick={() => setMatchedCustomerList([])}
+                            className="w-5 h-5 flex items-center justify-center rounded-full text-rose-600 hover:bg-rose-100 text-xs font-extrabold cursor-pointer"
+                            title="목록 닫기"
+                          >✕</button>
                         </div>
                         {matchedCustomerList.map(c => (
                           <div
@@ -4044,8 +4050,14 @@ export default function App() {
 
                   {matchedCustomerList.length > 0 && (
                     <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-300 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto p-1">
-                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg">
-                        💡 검색된 고객 목록:
+                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg flex items-center justify-between sticky top-0 z-10">
+                        <span>💡 검색된 고객 목록:</span>
+                        <button
+                          type="button"
+                          onClick={() => setMatchedCustomerList([])}
+                          className="w-5 h-5 flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-200 text-xs font-extrabold cursor-pointer"
+                          title="목록 닫기"
+                        >✕</button>
                       </div>
                       {matchedCustomerList.map(c => (
                         <div
@@ -4381,8 +4393,14 @@ export default function App() {
 
                   {onsiteMatchedCustomerList.length > 0 && (
                     <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-300 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto p-1">
-                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg">
-                        💡 검색된 고객 목록 (선택하면 휴대폰 번호가 채워집니다):
+                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg flex items-center justify-between sticky top-0 z-10">
+                        <span>💡 검색된 고객 목록 (선택하면 휴대폰 번호가 채워집니다):</span>
+                        <button
+                          type="button"
+                          onClick={() => setOnsiteMatchedCustomerList([])}
+                          className="w-5 h-5 shrink-0 flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-200 text-xs font-extrabold cursor-pointer"
+                          title="목록 닫기"
+                        >✕</button>
                       </div>
                       {onsiteMatchedCustomerList.map(c => (
                         <div
