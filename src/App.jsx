@@ -3811,8 +3811,8 @@ export default function App() {
 
                     {matchedCustomerList.length > 0 && (
                       <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-rose-300 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto p-1">
-                        <div className="text-[10px] text-rose-600 font-bold px-2 py-1 bg-rose-50 rounded-t-lg flex items-center justify-between sticky top-0 z-10">
-                          <span>💡 검색된 고객 목록:</span>
+                        <div className="text-[10px] text-rose-600 font-bold px-2 py-1 bg-rose-50 rounded-t-lg flex items-center gap-2 sticky top-0 z-10">
+                          <span>검색목록</span>
                           <button
                             type="button"
                             onClick={() => setMatchedCustomerList([])}
@@ -4050,8 +4050,8 @@ export default function App() {
 
                   {matchedCustomerList.length > 0 && (
                     <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-300 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto p-1">
-                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg flex items-center justify-between sticky top-0 z-10">
-                        <span>💡 검색된 고객 목록:</span>
+                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg flex items-center gap-2 sticky top-0 z-10">
+                        <span>검색목록</span>
                         <button
                           type="button"
                           onClick={() => setMatchedCustomerList([])}
@@ -4393,8 +4393,8 @@ export default function App() {
 
                   {onsiteMatchedCustomerList.length > 0 && (
                     <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-300 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto p-1">
-                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg flex items-center justify-between sticky top-0 z-10">
-                        <span>💡 검색된 고객 목록 (선택하면 휴대폰 번호가 채워집니다):</span>
+                      <div className="text-[11px] text-black font-bold px-2 py-1 bg-slate-100 rounded-t-lg flex items-center gap-2 sticky top-0 z-10">
+                        <span>검색목록</span>
                         <button
                           type="button"
                           onClick={() => setOnsiteMatchedCustomerList([])}
