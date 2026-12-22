@@ -1217,7 +1217,8 @@ export default function App() {
         amount: actualAmount,
         payment_method: newOrder.payment_method,
         pickup_datetime: pickupDatetime,
-        memo: newOrder.memo
+        memo: newOrder.memo,
+        created_at: receiptDatetime
       });
     }
 
@@ -1833,6 +1834,7 @@ export default function App() {
           ${o.memo || '없음'}
         </div>
         <div class="footer">감사합니다. 정성을 다하겠습니다.</div>
+        <div class="center" style="margin-top: 5px; font-size: 12px;">접수 : ${formatPickupWithDay(o.created_at)}</div>
         <div class="center" style="margin-top: 20px;">
           <button onclick="window.onafterprint=function(){window.close();}; window.print();" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">인쇄하기</button>
         </div>
@@ -1878,6 +1880,7 @@ export default function App() {
           ${o.memo || '없음'}
         </div>
         <div class="footer">감사합니다. 정성을 다하겠습니다.</div>
+        <div class="center" style="margin-top: 5px; font-size: 12px;">접수 : ${formatPickupWithDay(o.created_at)}</div>
       </div>
     `).join('');
 
