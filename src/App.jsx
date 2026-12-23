@@ -1801,7 +1801,7 @@ export default function App() {
         <style>
           @page { size: 80mm auto; margin: 0; }
           html, body { background: #e5e5e5; }
-          body { font-family: 'Arial', sans-serif; margin: 0; padding: 2mm; width: 74mm; box-sizing: border-box; font-size: 13px; line-height: 1.4; color: #000; background: #fff; }
+          body { font-family: 'Arial', sans-serif; margin: 0; padding: 2mm; width: 72mm; box-sizing: border-box; font-size: 13px; line-height: 1.4; color: #000; background: #fff; overflow-wrap: anywhere; }
           .center { text-align: center; }
           .title { font-size: 20px; font-weight: bold; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 5px; }
           .row { margin-bottom: 5px; } .row .label { display: inline-block; width: 52px; vertical-align: top; }
@@ -1812,7 +1812,7 @@ export default function App() {
           .footer { margin-top: 20px; text-align: center; font-size: 12px; }
           @media print {
             html, body { background: #fff; }
-            body { margin: 0; padding: 2mm; width: 74mm; }
+            body { margin: 0; padding: 2mm; width: 72mm; }
             button { display: none; }
           }
         </style>
@@ -1892,7 +1892,7 @@ export default function App() {
         <title>선택 주문서 일괄 출력</title>
         <style>
           html, body { background: #e5e5e5; }
-          body { font-family: 'Arial', sans-serif; margin: 0; padding: 2mm; width: 74mm; box-sizing: border-box; font-size: 13px; line-height: 1.4; color: #000; background: #fff; }
+          body { font-family: 'Arial', sans-serif; margin: 0; padding: 2mm; width: 72mm; box-sizing: border-box; font-size: 13px; line-height: 1.4; color: #000; background: #fff; overflow-wrap: anywhere; }
           .center { text-align: center; }
           .title { font-size: 20px; font-weight: bold; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 5px; }
           .row { margin-bottom: 5px; } .row .label { display: inline-block; width: 52px; vertical-align: top; }
@@ -1919,7 +1919,7 @@ export default function App() {
               margin: 0;
             }
             html, body { background: #fff; }
-            body { margin: 0; padding: 2mm; width: 74mm; }
+            body { margin: 0; padding: 2mm; width: 72mm; }
             .no-print { display: none; }
           }
         </style>
